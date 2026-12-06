@@ -15,7 +15,7 @@ repositories {
 
 dependencies {
     // Discord4J
-    api(group = "com.discord4j", name = "discord4j-core", version = "3.3.3") {
+    api(group = "com.discord4j", name = "discord4j-core", version = "3.3.4") {
         exclude(group = "org.slf4j", module = "slf4j-api")
     }
 
