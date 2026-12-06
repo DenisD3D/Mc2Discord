@@ -3,6 +3,7 @@ package fr.denisd3d.mc2discord.core;
 import com.electronwill.nightconfig.core.io.ParsingException;
 import discord4j.common.ReactorResources;
 import discord4j.common.close.CloseException;
+import discord4j.common.sinks.EmissionStrategy;
 import discord4j.core.DiscordClient;
 import discord4j.core.GatewayDiscordClient;
 import discord4j.core.event.domain.guild.MemberJoinEvent;
@@ -16,6 +17,7 @@ import discord4j.gateway.GatewayReactorResources;
 import discord4j.gateway.intent.Intent;
 import discord4j.gateway.intent.IntentSet;
 import discord4j.rest.http.client.ClientException;
+import discord4j.rest.request.RequestQueueFactory;
 import discord4j.rest.request.RouteMatcher;
 import discord4j.rest.response.ResponseFunction;
 import reactor.netty.resources.ConnectionProvider;
@@ -27,6 +29,7 @@ import fr.denisd3d.mc2discord.core.storage.LinkedPlayerList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import reactor.core.publisher.Mono;
+import reactor.util.concurrent.Queues;
 import reactor.util.retry.RetrySpec;
 
 import java.io.File;
@@ -64,6 +67,10 @@ public class Mc2Discord {
                                 ConnectionProvider.builder("mc2discord").maxIdleTime(Duration.ofSeconds(20)).evictInBackground(Duration.ofSeconds(30)).build())
                                 .proxyWithSystemProperties())
                         .build())
+                // Requests are queued from the server thread: when a route queue is full (Discord unreachable), drop the request
+                // after a short wait instead of the default of waiting forever, which freezes the server until the watchdog kills it
+                .setRequestQueueFactory(RequestQueueFactory.createFromSink(spec -> spec.multicast().onBackpressureBuffer(Queues.SMALL_BUFFER_SIZE, false),
+                        EmissionStrategy.timeoutDrop(Duration.ofMillis(100))))
                 .onClientResponse(ResponseFunction.retryWhen(RouteMatcher.any(), RetrySpec.max(1).filter(IOException.class::isInstance)))
                 .build();
 
