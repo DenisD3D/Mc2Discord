@@ -65,7 +65,9 @@ public class Mc2Discord {
                 .setReactorResources(ReactorResources.builder()
                         .httpClient(ReactorResources.newHttpClient(
                                 ConnectionProvider.builder("mc2discord").maxIdleTime(Duration.ofSeconds(20)).evictInBackground(Duration.ofSeconds(30)).build())
-                                .proxyWithSystemProperties())
+                                .proxyWithSystemProperties()
+                                // Requests of a route are sent one at a time: one that never gets an answer would block the route forever
+                                .responseTimeout(Duration.ofSeconds(30)))
                         .build())
                 // Requests are queued from the server thread: when a route queue is full (Discord unreachable), drop the request
                 // after a short wait instead of the default of waiting forever, which freezes the server until the watchdog kills it
