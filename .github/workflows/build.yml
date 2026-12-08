@@ -31,7 +31,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - id: versions
-        run: echo "targets=$(jq -c --arg minecraft "$MINECRAFT" '[.[] | select($minecraft == "all" or .display == $minecraft) | . as $version | .loaders[] | {minecraft: $version, loader: .}]' .github/minecraft-versions.json)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "targets=$(jq -c --arg minecraft "$MINECRAFT" '[.[] | select($minecraft == "all" or .display == $minecraft) | . as $version | .loaders[] | {minecraft: $version, loader: .}]' .github/minecraft-versions.json)" >> "$GITHUB_OUTPUT"
         env:
           MINECRAFT: ${{ inputs.minecraft }}
 
