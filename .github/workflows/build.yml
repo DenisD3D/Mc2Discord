@@ -11,7 +11,7 @@ on:
       minecraft:
         description: "Minecraft version"
         type: choice
-        options: ["all", "1.21.1", "1.21.11", "26.2", "26.3"]
+        options: ["all", "1.21.1", "1.21.11", "26.2", "26.3", "26.4"]
         default: all
   workflow_call:
     inputs:
@@ -23,15 +23,15 @@ on:
         default: all
 
 jobs:
-  # Minecraft versions to build, from .github/minecraft-versions.json
+  # Minecraft versions and loaders to build, from .github/minecraft-versions.json
   versions:
     runs-on: ubuntu-latest
     outputs:
-      minecraft: ${{ steps.versions.outputs.minecraft }}
+      targets: ${{ steps.versions.outputs.targets }}
     steps:
       - uses: actions/checkout@v7
       - id: versions
-        run: echo "minecraft=$(jq -c --arg minecraft "$MINECRAFT" 'map(select($minecraft == "all" or .display == $minecraft))' .github/minecraft-versions.json)" >> "$GITHUB_OUTPUT"
+        run: echo "targets=$(jq -c --arg minecraft "$MINECRAFT" '[.[] | select($minecraft == "all" or .display == $minecraft) | . as $version | .loaders[] | {minecraft: $version, loader: .}]' .github/minecraft-versions.json)" >> "$GITHUB_OUTPUT"
         env:
           MINECRAFT: ${{ inputs.minecraft }}
 
@@ -41,8 +41,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        minecraft: ${{ fromJSON(needs.versions.outputs.minecraft) }}
-        loader: [forge, fabric, neoforge]
+        include: ${{ fromJSON(needs.versions.outputs.targets) }}
     steps:
       - uses: actions/checkout@v7
       - name: Set up JDK

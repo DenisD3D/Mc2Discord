@@ -11,7 +11,7 @@ on:
       minecraft:
         description: "Minecraft version"
         type: choice
-        options: ["all", "1.21.1", "1.21.11", "26.2", "26.3"]
+        options: ["all", "1.21.1", "1.21.11", "26.2", "26.3", "26.4"]
         default: all
 
 # The jars are published one after another to keep their order on Modrinth and CurseForge.
@@ -140,5 +140,26 @@ jobs:
     with:
       version: ${{ inputs.version }}
       minecraft: "26.3"
+      loader: neoforge
+    secrets: inherit
+
+  # No Forge build for 26.4 yet
+  fabric-26-4:
+    needs: neoforge-26-3
+    if: ${{ !failure() && !cancelled() && (inputs.minecraft == 'all' || inputs.minecraft == '26.4') }}
+    uses: ./.github/workflows/publish-loader.yml
+    with:
+      version: ${{ inputs.version }}
+      minecraft: "26.4"
+      loader: fabric
+    secrets: inherit
+
+  neoforge-26-4:
+    needs: fabric-26-4
+    if: ${{ !failure() && !cancelled() && (inputs.minecraft == 'all' || inputs.minecraft == '26.4') }}
+    uses: ./.github/workflows/publish-loader.yml
+    with:
+      version: ${{ inputs.version }}
+      minecraft: "26.4"
       loader: neoforge
     secrets: inherit

@@ -2,8 +2,10 @@ package fr.denisd3d.mc2discord.minecraft;
 
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ComponentArgument;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -12,12 +14,17 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
 //? if >=1.21.11 {
 import java.net.URI;
 //?}
 
 //? if >=1.21.11 {
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
+import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.server.permissions.Permissions;
@@ -26,6 +33,13 @@ import net.minecraft.server.permissions.Permissions;
 //? if >=26.2 {
 import net.minecraft.network.chat.ResolutionContext;
 //?}
+
+//? if >=26.4 {
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
+//?} else {
+/*import net.minecraft.commands.SharedSuggestionProvider;
+*///?}
 
 /**
  * Minecraft code that is not the same on every supported version.
@@ -100,7 +114,31 @@ public class VersionCompat {
         *///?}
     }
 
+    // Commands
+
+    /**
+     * Suggests the strings returned for the server, as an argument's custom suggestions
+     */
+    public static SuggestionProvider<CommandSourceStack> suggest(Function<MinecraftServer, Stream<String>> suggestions) {
+        //? if >=26.4 {
+        return SuggestionProviders.serverOnly((server, context, builder) -> SuggestionContext.suggest(suggestions.apply(server), builder));
+        //?} else {
+        /*return (context, builder) -> SharedSuggestionProvider.suggest(suggestions.apply(context.getSource().getServer()), builder);
+        *///?}
+    }
+
     // Permissions
+
+    /**
+     * @return the requirement of a command only usable by game masters (operators of level 2)
+     */
+    public static Predicate<CommandSourceStack> requireGameMaster() {
+        //? if >=1.21.11 {
+        return Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER));
+        //?} else {
+        /*return source -> source.hasPermission(2);
+        *///?}
+    }
 
     /**
      * @return a command source with every permission and named Discord
@@ -122,14 +160,6 @@ public class VersionCompat {
         return source.withPermission(fromPermissionLevel(permissionLevel));
         //?} else {
         /*return source.withPermission(permissionLevel);
-        *///?}
-    }
-
-    public static boolean isGameMaster(CommandSourceStack source) {
-        //? if >=1.21.11 {
-        return source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
-        //?} else {
-        /*return source.hasPermission(2);
         *///?}
     }
 

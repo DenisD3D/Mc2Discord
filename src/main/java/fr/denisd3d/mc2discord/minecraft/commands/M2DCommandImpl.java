@@ -1,33 +1,32 @@
 package fr.denisd3d.mc2discord.minecraft.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.LongArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
 import discord4j.discordjson.possible.Possible;
 import fr.denisd3d.mc2discord.core.M2DCommands;
 import fr.denisd3d.mc2discord.core.Mc2Discord;
 import fr.denisd3d.mc2discord.core.MessageManager;
-import fr.denisd3d.mc2discord.core.storage.HiddenPlayerList;
-import fr.denisd3d.mc2discord.core.storage.LinkedPlayerList;
 import fr.denisd3d.mc2discord.minecraft.VersionCompat;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.ComponentArgument;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.LongArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
-import net.minecraft.server.players.PlayerList;
 import reactor.util.function.Tuple2;
 
 import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Predicate;
+import java.util.stream.Stream;
 //? if >=1.21.11 {
 import net.minecraft.server.players.NameAndId;
 //?} else {
@@ -41,9 +40,15 @@ public class M2DCommandImpl {
     private static final SimpleCommandExceptionType PLAYER_NOT_LINKED = new SimpleCommandExceptionType(Component.literal("Player isn't linked"));
     private static final SimpleCommandExceptionType ONLY_ONE_PLAYER = new SimpleCommandExceptionType(
             Component.literal("Only one player can be linked at a time"));
+    private static final SuggestionProvider<CommandSourceStack> HIDDEN_PLAYERS = suggestPlayers(uuid -> Mc2Discord.INSTANCE.hiddenPlayerList.contains(uuid));
+    private static final SuggestionProvider<CommandSourceStack> NOT_HIDDEN_PLAYERS = suggestPlayers(
+            uuid -> !Mc2Discord.INSTANCE.hiddenPlayerList.contains(uuid));
+    private static final SuggestionProvider<CommandSourceStack> LINKED_PLAYERS = suggestPlayers(uuid -> Mc2Discord.INSTANCE.linkedPlayerList.contains(uuid));
+    private static final SuggestionProvider<CommandSourceStack> NOT_LINKED_PLAYERS = suggestPlayers(
+            uuid -> !Mc2Discord.INSTANCE.linkedPlayerList.contains(uuid));
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {
-        dispatcher.register(Commands.literal("mc2discord").requires(VersionCompat::isGameMaster).then(Commands.literal("status").executes(context -> {
+        dispatcher.register(Commands.literal("mc2discord").requires(VersionCompat.requireGameMaster()).then(Commands.literal("status").executes(context -> {
             List<String> result = M2DCommands.getStatus();
             result.forEach(s -> context.getSource().sendSuccess(() -> Component.literal(s), false));
             return 1;
@@ -73,101 +78,84 @@ public class M2DCommandImpl {
             String result = M2DCommands.listHiddenPlayers();
             context.getSource().sendSuccess(() -> Component.literal(result), false);
             return 1;
-        })).then(Commands.literal("add").then(Commands.argument("targets", GameProfileArgument.gameProfile()).suggests((context, suggestionsBuilder) -> {
-            PlayerList playerlist = context.getSource().getServer().getPlayerList();
-            HiddenPlayerList hiddenPlayerList = Mc2Discord.INSTANCE.hiddenPlayerList;
-            return SharedSuggestionProvider.suggest(playerlist.getPlayers()
-                    .stream()
-                    .filter((player) -> !hiddenPlayerList.contains(player.getUUID()))
-                    .map((player) -> player.getGameProfile().name()), suggestionsBuilder);
-        }).executes((context) -> {
-            List<String> result = M2DCommands.addHiddenPlayers(getTargets(context));
-
-            if (result.isEmpty())
-                throw PLAYER_ALREADY_HIDDEN.create();
-
-            result.forEach(s -> context.getSource().sendSuccess(() -> Component.literal(s), false));
-            return 1;
-        }))).then(Commands.literal("remove").then(Commands.argument("targets", GameProfileArgument.gameProfile()).suggests((context, suggestionsBuilder) -> {
-            PlayerList playerlist = context.getSource().getServer().getPlayerList();
-            HiddenPlayerList hiddenPlayerList = Mc2Discord.INSTANCE.hiddenPlayerList;
-            return SharedSuggestionProvider.suggest(playerlist.getPlayers()
-                    .stream()
-                    .filter((player) -> hiddenPlayerList.contains(player.getUUID()))
-                    .map((player) -> player.getGameProfile().name()), suggestionsBuilder);
-        }).executes((context) -> {
-            List<String> result = M2DCommands.removeHiddenPlayers(getTargets(context));
-
-            if (result.isEmpty())
-                throw PLAYER_NOT_HIDDEN.create();
-
-            result.forEach(s -> context.getSource().sendSuccess(() -> Component.literal(s), false));
-            return 1;
-        }))).then(Commands.literal("reload").executes((context) -> {
-            String result;
-            try {
-                result = M2DCommands.reloadHiddenPlayers();
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-            context.getSource().sendSuccess(() -> Component.literal(result), false);
-            return 1;
         }))
+                .then(Commands.literal("add")
+                        .then(Commands.argument("targets", GameProfileArgument.gameProfile()).suggests(NOT_HIDDEN_PLAYERS).executes((context) -> {
+                            List<String> result = M2DCommands.addHiddenPlayers(getTargets(context));
+
+                            if (result.isEmpty())
+                                throw PLAYER_ALREADY_HIDDEN.create();
+
+                            result.forEach(s -> context.getSource().sendSuccess(() -> Component.literal(s), false));
+                            return 1;
+                        })))
+                .then(Commands.literal("remove")
+                        .then(Commands.argument("targets", GameProfileArgument.gameProfile()).suggests(HIDDEN_PLAYERS).executes((context) -> {
+                            List<String> result = M2DCommands.removeHiddenPlayers(getTargets(context));
+
+                            if (result.isEmpty())
+                                throw PLAYER_NOT_HIDDEN.create();
+
+                            result.forEach(s -> context.getSource().sendSuccess(() -> Component.literal(s), false));
+                            return 1;
+                        })))
+                .then(Commands.literal("reload").executes((context) -> {
+                    String result;
+                    try {
+                        result = M2DCommands.reloadHiddenPlayers();
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                    context.getSource().sendSuccess(() -> Component.literal(result), false);
+                    return 1;
+                }))
 
         ).then(Commands.literal("linked_players").then(Commands.literal("list").executes((context) -> {
             Tuple2<String, Integer> result = M2DCommands.listLinkedPlayers();
             context.getSource().sendSuccess(() -> Component.literal(result.getT1()), false);
             return 1;
-        })).then(Commands.literal("add").then(Commands.argument("targets", GameProfileArgument.gameProfile()).suggests((context, suggestionsBuilder) -> {
-            PlayerList playerlist = context.getSource().getServer().getPlayerList();
-            LinkedPlayerList linkedPlayerList = Mc2Discord.INSTANCE.linkedPlayerList;
-            return SharedSuggestionProvider.suggest(playerlist.getPlayers()
-                    .stream()
-                    .filter((player) -> !linkedPlayerList.contains(player.getUUID()))
-                    .map((player) -> player.getGameProfile().name()), suggestionsBuilder);
-        }).then(Commands.argument("discord_id", LongArgumentType.longArg(0)).executes((context) -> {
-            List<UUID> targets = getTargets(context);
-            if (targets.size() > 1)
-                throw ONLY_ONE_PLAYER.create();
+        }))
+                .then(Commands.literal("add")
+                        .then(Commands.argument("targets", GameProfileArgument.gameProfile())
+                                .suggests(NOT_LINKED_PLAYERS)
+                                .then(Commands.argument("discord_id", LongArgument.longArg(0)).executes((context) -> {
+                                    List<UUID> targets = getTargets(context);
+                                    if (targets.size() > 1)
+                                        throw ONLY_ONE_PLAYER.create();
 
-            String result = M2DCommands.addLinkedPlayers(targets.iterator().next(), LongArgumentType.getLong(context, "discord_id"));
-            if (result == null)
-                throw PLAYER_ALREADY_LINKED.create();
+                                    String result = M2DCommands.addLinkedPlayers(targets.iterator().next(), LongArgument.getLong(context, "discord_id"));
+                                    if (result == null)
+                                        throw PLAYER_ALREADY_LINKED.create();
 
-            context.getSource().sendSuccess(() -> Component.literal(result), false);
-            return 1;
-        })))).then(Commands.literal("remove").then(Commands.argument("targets", GameProfileArgument.gameProfile()).suggests((context, suggestionsBuilder) -> {
-            PlayerList playerlist = context.getSource().getServer().getPlayerList();
-            LinkedPlayerList linkedPlayerList = Mc2Discord.INSTANCE.linkedPlayerList;
-            return SharedSuggestionProvider.suggest(playerlist.getPlayers()
-                    .stream()
-                    .filter((player) -> linkedPlayerList.contains(player.getUUID()))
-                    .map((player) -> player.getGameProfile().name()), suggestionsBuilder);
-        }).executes((context) -> {
-            List<String> result = M2DCommands.removeLinkedPlayers(getTargets(context));
+                                    context.getSource().sendSuccess(() -> Component.literal(result), false);
+                                    return 1;
+                                }))))
+                .then(Commands.literal("remove")
+                        .then(Commands.argument("targets", GameProfileArgument.gameProfile()).suggests(LINKED_PLAYERS).executes((context) -> {
+                            List<String> result = M2DCommands.removeLinkedPlayers(getTargets(context));
 
-            if (result.isEmpty())
-                throw PLAYER_NOT_LINKED.create();
+                            if (result.isEmpty())
+                                throw PLAYER_NOT_LINKED.create();
 
-            result.forEach(s -> context.getSource().sendSuccess(() -> Component.literal(s), false));
-            return 1;
-        }))).then(Commands.literal("reload").executes((context) -> {
-            String result;
-            try {
-                result = M2DCommands.reloadLinkedPlayers();
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-            context.getSource().sendSuccess(() -> Component.literal(result), false);
-            return 1;
-        })))
+                            result.forEach(s -> context.getSource().sendSuccess(() -> Component.literal(s), false));
+                            return 1;
+                        })))
+                .then(Commands.literal("reload").executes((context) -> {
+                    String result;
+                    try {
+                        result = M2DCommands.reloadLinkedPlayers();
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                    context.getSource().sendSuccess(() -> Component.literal(result), false);
+                    return 1;
+                })))
                 .then(Commands.literal("tellraw")
-                        .then(Commands.argument("type", StringArgumentType.word())
-                                .suggests((context, suggestionsBuilder) -> SharedSuggestionProvider.suggest(List.of("chat", "info", "custom"),
-                                        suggestionsBuilder))
-                                .then(Commands.argument("message", ComponentArgument.textComponent(buildContext)).executes((context) -> {
+                        .then(Commands.argument("type", StringArgument.word())
+                                .suggests(VersionCompat.suggest(server -> Stream.of("chat", "info", "custom")))
+                                .then(Commands.argument("message", ComponentArgument.textComponent()).executes((context) -> {
                                     MessageManager
-                                            .sendMessage(List.of(StringArgumentType.getString(context, "type")),
+                                            .sendMessage(List.of(StringArgument.getString(context, "type")),
                                                     VersionCompat.resolveComponentArgument(context, "message").getString(),
                                                     Possible.of(Mc2Discord.INSTANCE.vars.mc2discord_display_name),
                                                     Possible.of(Mc2Discord.INSTANCE.vars.mc2discord_avatar))
@@ -175,6 +163,14 @@ public class M2DCommandImpl {
                                     context.getSource().sendSuccess(() -> Component.literal("Message sent to Discord"), false);
                                     return 1;
                                 })))));
+    }
+
+    private static SuggestionProvider<CommandSourceStack> suggestPlayers(Predicate<UUID> filter) {
+        return VersionCompat.suggest(server -> server.getPlayerList()
+                .getPlayers()
+                .stream()
+                .filter(player -> filter.test(player.getUUID()))
+                .map(player -> player.getGameProfile().name()));
     }
 
     private static List<UUID> getTargets(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {

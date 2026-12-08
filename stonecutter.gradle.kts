@@ -27,7 +27,7 @@ spotless {
     }
 }
 
-stonecutter active "26.3-fabric"
+stonecutter active "26.4-fabric"
 
 stonecutter parameters {
     val (minecraft, loader) = current.project.split('-', limit = 2)
@@ -52,6 +52,13 @@ stonecutter parameters {
         renamed("26.3", old = ".shouldAnnounceChat()", new = ".announceToChat()")
         renamed("26.3", old = "display().get().getTitle()", new = "display().get().title()")
         renamed("26.3", old = "display().get().getDescription()", new = "display().get().description()")
+        renamed("26.4", old = "ComponentArgument.textComponent(buildContext)", new = "ComponentArgument.textComponent()")
+        renamed("26.4", old = "import com.mojang.brigadier.arguments.LongArgumentType;", new = "import net.minecraft.commands.arguments.LongArgument;")
+        renamed("26.4", old = "import com.mojang.brigadier.arguments.StringArgumentType;", new = "import net.minecraft.commands.arguments.StringArgument;")
+        renamed("26.4", old = "LongArgumentType.longArg(", new = "LongArgument.longArg(")
+        renamed("26.4", old = "LongArgumentType.getLong(", new = "LongArgument.getLong(")
+        renamed("26.4", old = "StringArgumentType.word(", new = "StringArgument.word(")
+        renamed("26.4", old = "StringArgumentType.getString(", new = "StringArgument.getString(")
         renamed("26.1", old = "accessWidener v1 named", new = "accessWidener v1 official")
     }
 }

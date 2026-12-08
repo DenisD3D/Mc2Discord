@@ -33,8 +33,6 @@ public class AccountManager {
         if (!Mc2Discord.INSTANCE.config.features.account_linking)
             return;
 
-        Mc2Discord.INSTANCE.minecraft.registerAccountCommands();
-
         if (!Mc2Discord.INSTANCE.config.account.guild_id.equals(M2DUtils.NIL_SNOWFLAKE)) {
             for (LinkedPlayerEntry linkedPlayerEntry : Mc2Discord.INSTANCE.linkedPlayerList.getEntries()) {
                 Mc2Discord.INSTANCE.client.getMemberById(Mc2Discord.INSTANCE.config.account.guild_id, linkedPlayerEntry.getDiscordId())

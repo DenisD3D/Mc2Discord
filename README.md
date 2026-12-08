@@ -46,7 +46,7 @@ You can also watch the video tutorial:
 </a>
 
 ## Development
-Minecraft 1.21.1, 1.21.11, 26.2 and 26.3 are built from a single codebase for Fabric, Forge and NeoForge with [Stonecutter](https://stonecutter.kikugie.dev/).
+Minecraft 1.21.1, 1.21.11, 26.2, 26.3 and 26.4 are built from a single codebase for Fabric, Forge and NeoForge (no Forge for 26.4 yet) with [Stonecutter](https://stonecutter.kikugie.dev/).
 
 | Path | Content |
 |---|---|
@@ -60,8 +60,8 @@ Minecraft 1.21.1, 1.21.11, 26.2 and 26.3 are built from a single codebase for Fa
 Each version and loader is a Gradle project named `<minecraft>-<loader>`:
 ```sh
 ./gradlew build                 # Build everything
-./gradlew :26.3-neoforge:build  # Build one target, the jar is in versions/26.3-neoforge/build/libs
-./gradlew :26.3-fabric:runServer
+./gradlew :26.4-neoforge:build  # Build one target, the jar is in versions/26.4-neoforge/build/libs
+./gradlew :26.4-fabric:runServer
 ```
 
 The code in `src/` differs between targets with Stonecutter comments:
@@ -74,7 +74,7 @@ return new ClickEvent.OpenUrl(URI.create(url));
 ```
 The conditions can be a Minecraft version (`>=1.21.11`) or a loader (`fabric`, `forge`, `neoforge`). Most of the differences are grouped in `VersionCompat.java`. Simple renames are declared in `stonecutter.gradle.kts`: the code always uses the newest name, which is replaced by the old one when building an older version.
 
-Only one target is active (not commented) in `src/` at a time, `26.3-fabric` by default. To work on another one, run the `Set active project to <minecraft>-<loader>` Gradle task (or use the Stonecutter IntelliJ plugin), and run `Reset active project` before committing.
+Only one target is active (not commented) in `src/` at a time, `26.4-fabric` by default. To work on another one, run the `Set active project to <minecraft>-<loader>` Gradle task (or use the Stonecutter IntelliJ plugin), and run `Reset active project` before committing.
 
 To support a new Minecraft version, add it in `settings.gradle.kts` and `stonecutter.properties.toml`, then fix the compilation errors with new conditions.
 

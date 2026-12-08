@@ -105,9 +105,4 @@ public interface IMinecraft {
      * @return The player name
      */
     String getPlayerNameFromUUID(UUID uuid);
-
-    /**
-     * Register account related commands if account system is enabled
-     */
-    void registerAccountCommands();
 }

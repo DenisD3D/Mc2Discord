@@ -8,7 +8,7 @@ mod.description = "Link your Minecraft chat with your Discord server"
 mod.issue_tracker_url = "https://github.com/DenisD3D/Mc2Discord/issues"
 mod.display_url = "https://www.curseforge.com/minecraft/mc-mods/mc2discord"
 
-loomx.loom_version = "1.15-SNAPSHOT"
+loomx.loom_version = "1.19-SNAPSHOT"
 
 
 # ------------------------------ 1.21.1 ------------------------------
@@ -93,5 +93,21 @@ mod.mc_range = "[26,27)"
 
 [neoforge."26.3"]
 deps.neoforge = "26.3.0.6-beta"
+mod.loader_range = "[26,27)"
+mod.mc_range = "[26,27)"
+
+
+# ------------------------------- 26.4 -------------------------------
+["26.4"]
+mod.java = "25"
+mod.mc_display = "26.4"
+
+[fabric."26.4"]
+deps.fabric_loader = "0.20.1"
+deps.fabric_api = "0.169.2+26.4"
+mod.mc_range = "^26.4"
+
+[neoforge."26.4"]
+deps.neoforge = "26.4.0.0-beta"
 mod.loader_range = "[26,27)"
 mod.mc_range = "[26,27)"

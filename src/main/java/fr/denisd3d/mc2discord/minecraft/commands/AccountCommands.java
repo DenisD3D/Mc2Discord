@@ -1,6 +1,7 @@
 package fr.denisd3d.mc2discord.minecraft.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import fr.denisd3d.mc2discord.core.AccountManager;
 import fr.denisd3d.mc2discord.core.Mc2Discord;
 import fr.denisd3d.mc2discord.minecraft.MinecraftImpl;
@@ -15,11 +16,13 @@ import java.util.List;
 import java.util.Map;
 
 public class AccountCommands {
+    private static final SimpleCommandExceptionType ACCOUNT_LINKING_DISABLED = new SimpleCommandExceptionType(
+            Component.literal("Account linking is disabled on this server"));
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("discord").then(Commands.literal("link").executes(context -> {
             if (!Mc2Discord.INSTANCE.config.features.account_linking)
-                return 0;
+                throw ACCOUNT_LINKING_DISABLED.create();
 
             ServerPlayer player = context.getSource().getPlayerOrException();
             String code = AccountManager.checkLinkedOrGenerateCode(player.getUUID());
@@ -31,7 +34,7 @@ public class AccountCommands {
             return 1;
         })).then(Commands.literal("unlink").executes(context -> {
             if (!Mc2Discord.INSTANCE.config.features.account_linking)
-                return 0;
+                throw ACCOUNT_LINKING_DISABLED.create();
 
             ServerPlayer player = context.getSource().getPlayerOrException();
             if (AccountManager.unlinkAccount(player.getUUID())) {

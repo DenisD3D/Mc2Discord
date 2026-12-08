@@ -5,6 +5,11 @@
         "game_versions": [
             "1.21",
             "1.21.1"
+        ],
+        "loaders": [
+            "forge",
+            "fabric",
+            "neoforge"
         ]
     },
     {
@@ -12,6 +17,11 @@
         "display": "1.21.11",
         "game_versions": [
             "1.21.11"
+        ],
+        "loaders": [
+            "forge",
+            "fabric",
+            "neoforge"
         ]
     },
     {
@@ -22,6 +32,11 @@
             "26.1.1",
             "26.1.2",
             "26.2"
+        ],
+        "loaders": [
+            "forge",
+            "fabric",
+            "neoforge"
         ]
     },
     {
@@ -29,6 +44,22 @@
         "display": "26.3",
         "game_versions": [
             "26.3"
+        ],
+        "loaders": [
+            "forge",
+            "fabric",
+            "neoforge"
+        ]
+    },
+    {
+        "project": "26.4",
+        "display": "26.4",
+        "game_versions": [
+            "26.4"
+        ],
+        "loaders": [
+            "fabric",
+            "neoforge"
         ]
     }
 ]

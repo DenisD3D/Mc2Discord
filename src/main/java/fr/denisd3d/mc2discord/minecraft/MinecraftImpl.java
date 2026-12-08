@@ -4,13 +4,13 @@ import com.google.common.math.Stats;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.context.SuggestionContext;
+import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import fr.denisd3d.mc2discord.core.IMinecraft;
 import fr.denisd3d.mc2discord.core.Mc2Discord;
 import fr.denisd3d.mc2discord.core.entities.Entity;
 import fr.denisd3d.mc2discord.core.entities.Template;
-import fr.denisd3d.mc2discord.minecraft.commands.AccountCommands;
 import fr.denisd3d.mc2discord.minecraft.commands.DiscordCommandSource;
 import net.minecraft.ChatFormatting;
 import net.minecraft.CrashReport;
@@ -18,6 +18,10 @@ import net.minecraft.ReportType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.*;
 import net.minecraft.server.level.ServerPlayer;
+//? if >=26.4 {
+import fr.denisd3d.mc2discord.minecraft.commands.DiscordSuggestionContext;
+import net.minecraft.commands.SuggestionBox;
+//?}
 //? if >=1.21.11 {
 import net.minecraft.server.players.NameAndId;
 //?} else {
@@ -28,6 +32,8 @@ import reactor.core.publisher.Mono;
 
 import java.io.File;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.BiFunction;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -122,7 +128,7 @@ public class MinecraftImpl implements IMinecraft {
     public String executeHelpCommand(Integer permissionLevel, List<String> commands) {
         String prefix = Mc2Discord.INSTANCE.config.commands.prefix;
 
-        CommandDispatcher<CommandSourceStack> commandDispatcher = Mc2DiscordMinecraft.server.getCommands().getDispatcher();
+        CommandDispatcher<CommandSourceStack> commandDispatcher = Mc2DiscordMinecraft.commandDispatcher;
 
         StringBuilder response = new StringBuilder();
         response.append("Available commands:\n").append(prefix).append("help\n");
@@ -170,28 +176,35 @@ public class MinecraftImpl implements IMinecraft {
 
     @Override
     public Mono<CommandCompletion> getCommandCompletion(String input, int permissionLevel) {
-        CommandDispatcher<CommandSourceStack> commandDispatcher = Mc2DiscordMinecraft.server.getCommands().getDispatcher();
         CommandSourceStack source = VersionCompat.withPermissionLevel(Mc2DiscordMinecraft.commandSource, permissionLevel);
 
         // Parsed on the server thread as argument suggestions may read the world
         return Mono.fromFuture(() -> Mc2DiscordMinecraft.server.submit(() -> {
+            //? if >=26.4 {
+            SuggestionBox suggestionBox = Mc2DiscordMinecraft.server.getCommands().suggestionBox();
+            SuggestionBox.Result result = suggestionBox.parse(input, new DiscordSuggestionContext(source));
+            List<String> usages = getUsages(result.parseResults(), suggestionBox::getSmartUsage);
+            CompletableFuture<Suggestions> suggestions = result.computeSuggestions();
+            //?} else {
+            /*CommandDispatcher<CommandSourceStack> commandDispatcher = Mc2DiscordMinecraft.commandDispatcher;
             ParseResults<CommandSourceStack> parseResults = commandDispatcher.parse(input, source);
-            List<String> usages = getUsages(commandDispatcher, parseResults);
-            return commandDispatcher.getCompletionSuggestions(parseResults)
-                    .thenApply(
-                            suggestions -> new CommandCompletion(suggestions.getList().stream().map(suggestion -> suggestion.apply(input)).toList(), usages));
+            List<String> usages = getUsages(parseResults, commandDispatcher::getSmartUsage);
+            CompletableFuture<Suggestions> suggestions = commandDispatcher.getCompletionSuggestions(parseResults);
+            *///?}
+            return suggestions.thenApply(
+                    completions -> new CommandCompletion(completions.getList().stream().map(suggestion -> suggestion.apply(input)).toList(), usages));
         }).thenCompose(completion -> completion));
     }
 
     /**
      * Same as the hints shown in game: the usage of the arguments that can be typed at the end of the input
      */
-    private static List<String> getUsages(CommandDispatcher<CommandSourceStack> commandDispatcher, ParseResults<CommandSourceStack> parseResults) {
+    private static <S> List<String> getUsages(ParseResults<S> parseResults, BiFunction<CommandNode<S>, S, Map<CommandNode<S>, String>> getSmartUsage) {
         String input = parseResults.getReader().getString();
-        SuggestionContext<CommandSourceStack> suggestionContext = parseResults.getContext().findSuggestionContext(input.length());
+        SuggestionContext<S> suggestionContext = parseResults.getContext().findSuggestionContext(input.length());
         String start = input.substring(0, suggestionContext.startPos);
 
-        return commandDispatcher.getSmartUsage(suggestionContext.parent, parseResults.getContext().getSource())
+        return getSmartUsage.apply(suggestionContext.parent, parseResults.getContext().getSource())
                 .entrySet()
                 .stream()
                 .filter(entry -> !(entry.getKey() instanceof LiteralCommandNode)) // Literals are already suggested
@@ -266,10 +279,5 @@ public class MinecraftImpl implements IMinecraft {
                 .map(GameProfile::getName)
                 .orElse(uuid.toString());
         *///?}
-    }
-
-    @Override
-    public void registerAccountCommands() {
-        AccountCommands.register(Mc2DiscordMinecraft.server.getCommands().getDispatcher());
     }
 }
