@@ -11,7 +11,7 @@ on:
       minecraft:
         description: "Minecraft version"
         type: choice
-        options: ["all", "1.21.1", "1.21.x", "26.2", "26.3"]
+        options: ["all", "1.21.1", "1.21.11", "26.2", "26.3"]
         default: all
   workflow_call:
     inputs:

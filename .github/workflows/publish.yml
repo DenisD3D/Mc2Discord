@@ -11,7 +11,7 @@ on:
       minecraft:
         description: "Minecraft version"
         type: choice
-        options: ["all", "1.21.1", "1.21.x", "26.2", "26.3"]
+        options: ["all", "1.21.1", "1.21.11", "26.2", "26.3"]
         default: all
 
 # The jars are published one after another to keep their order on Modrinth and CurseForge.
@@ -53,38 +53,38 @@ jobs:
       loader: neoforge
     secrets: inherit
 
-  forge-1-21-x:
+  forge-1-21-11:
     needs: neoforge-1-21-1
-    if: ${{ !failure() && !cancelled() && (inputs.minecraft == 'all' || inputs.minecraft == '1.21.x') }}
+    if: ${{ !failure() && !cancelled() && (inputs.minecraft == 'all' || inputs.minecraft == '1.21.11') }}
     uses: ./.github/workflows/publish-loader.yml
     with:
       version: ${{ inputs.version }}
-      minecraft: "1.21.x"
+      minecraft: "1.21.11"
       loader: forge
     secrets: inherit
 
-  fabric-1-21-x:
-    needs: forge-1-21-x
-    if: ${{ !failure() && !cancelled() && (inputs.minecraft == 'all' || inputs.minecraft == '1.21.x') }}
+  fabric-1-21-11:
+    needs: forge-1-21-11
+    if: ${{ !failure() && !cancelled() && (inputs.minecraft == 'all' || inputs.minecraft == '1.21.11') }}
     uses: ./.github/workflows/publish-loader.yml
     with:
       version: ${{ inputs.version }}
-      minecraft: "1.21.x"
+      minecraft: "1.21.11"
       loader: fabric
     secrets: inherit
 
-  neoforge-1-21-x:
-    needs: fabric-1-21-x
-    if: ${{ !failure() && !cancelled() && (inputs.minecraft == 'all' || inputs.minecraft == '1.21.x') }}
+  neoforge-1-21-11:
+    needs: fabric-1-21-11
+    if: ${{ !failure() && !cancelled() && (inputs.minecraft == 'all' || inputs.minecraft == '1.21.11') }}
     uses: ./.github/workflows/publish-loader.yml
     with:
       version: ${{ inputs.version }}
-      minecraft: "1.21.x"
+      minecraft: "1.21.11"
       loader: neoforge
     secrets: inherit
 
   forge-26-2:
-    needs: neoforge-1-21-x
+    needs: neoforge-1-21-11
     if: ${{ !failure() && !cancelled() && (inputs.minecraft == 'all' || inputs.minecraft == '26.2') }}
     uses: ./.github/workflows/publish-loader.yml
     with:
