@@ -18,7 +18,7 @@ import net.minecraft.ReportType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.*;
 import net.minecraft.server.level.ServerPlayer;
-//? if >=1.21.9 {
+//? if >=1.21.11 {
 import net.minecraft.server.players.NameAndId;
 //?} else {
 /*import com.mojang.authlib.GameProfile;
@@ -258,7 +258,7 @@ public class MinecraftImpl implements IMinecraft {
 
     @Override
     public String getPlayerNameFromUUID(UUID uuid) {
-        //? if >=1.21.9 {
+        //? if >=1.21.11 {
         return Mc2DiscordMinecraft.server.services().nameToIdCache().get(uuid).map(NameAndId::name).orElse(uuid.toString());
         //?} else {
         /*return Optional.ofNullable(Mc2DiscordMinecraft.server.getProfileCache())

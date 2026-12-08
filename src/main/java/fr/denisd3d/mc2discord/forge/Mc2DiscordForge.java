@@ -11,7 +11,7 @@ import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.loading.FMLLoader;
-//? if >=1.21.6 {
+//? if >=1.21.11 {
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 //?} else {
 /^import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -24,7 +24,7 @@ public class Mc2DiscordForge {
     public static final String MOD_ID = "mc2discord";
 
     public Mc2DiscordForge() {
-        //? if <1.21.6 {
+        //? if <1.21.11 {
         /^ModLoadingContext.get()
                 .registerExtensionPoint(IExtensionPoint.DisplayTest.class,
                         () -> new IExtensionPoint.DisplayTest(() -> IExtensionPoint.DisplayTest.IGNORESERVERONLY, (a, b) -> true));

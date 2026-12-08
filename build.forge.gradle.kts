@@ -26,7 +26,7 @@ dependencies {
     implementation(minecraft.dependency("net.minecraftforge:forge:${sc.current.version}-${property("deps.forge")}"))
 
     // EventBus 7 is used since Forge 1.21.6
-    if (sc.current.parsed >= "1.21.6") {
+    if (sc.current.parsed >= "1.21.11") {
         annotationProcessor("net.minecraftforge:eventbus-validator:7.0-beta.10")
     }
 

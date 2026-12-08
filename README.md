@@ -66,13 +66,13 @@ Each version and loader is a Gradle project named `<minecraft>-<loader>`:
 
 The code in `src/` differs between targets with Stonecutter comments:
 ```java
-//? if >=1.21.5 {
+//? if >=1.21.11 {
 return new ClickEvent.OpenUrl(URI.create(url));
 //?} else {
 /*return new ClickEvent(ClickEvent.Action.OPEN_URL, url);
 *///?}
 ```
-The conditions can be a Minecraft version (`>=1.21.5`) or a loader (`fabric`, `forge`, `neoforge`). Most of the differences are grouped in `VersionCompat.java`. Simple renames are declared in `stonecutter.gradle.kts`: the code always uses the newest name, which is replaced by the old one when building an older version.
+The conditions can be a Minecraft version (`>=1.21.11`) or a loader (`fabric`, `forge`, `neoforge`). Most of the differences are grouped in `VersionCompat.java`. Simple renames are declared in `stonecutter.gradle.kts`: the code always uses the newest name, which is replaced by the old one when building an older version.
 
 Only one target is active (not commented) in `src/` at a time, `26.3-fabric` by default. To work on another one, run the `Set active project to <minecraft>-<loader>` Gradle task (or use the Stonecutter IntelliJ plugin), and run `Reset active project` before committing.
 

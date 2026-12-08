@@ -19,7 +19,7 @@ import java.net.SocketAddress;
 import java.util.Collections;
 import java.util.UUID;
 import java.util.function.Function;
-//? if >=1.21.9 {
+//? if >=1.21.11 {
 import net.minecraft.server.players.NameAndId;
 //?} else {
 /*import com.mojang.authlib.GameProfile;
@@ -62,7 +62,7 @@ public class PlayerListMixin {
     }
 
     // Accounts
-    //? if >=1.21.9 {
+    //? if >=1.21.11 {
     @Inject(method = "canPlayerLogin(Ljava/net/SocketAddress;Lnet/minecraft/server/players/NameAndId;)Lnet/minecraft/network/chat/Component;", at = @At(value = "HEAD"), cancellable = true)
     public void canPlayerLogin(SocketAddress socketAddress, NameAndId nameAndId, CallbackInfoReturnable<Component> cir) {
         mc2discord$canPlayerLogin(nameAndId.id(), cir);

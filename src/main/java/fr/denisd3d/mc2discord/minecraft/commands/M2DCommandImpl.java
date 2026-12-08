@@ -28,7 +28,7 @@ import reactor.util.function.Tuple2;
 import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
-//? if >=1.21.9 {
+//? if >=1.21.11 {
 import net.minecraft.server.players.NameAndId;
 //?} else {
 /*import com.mojang.authlib.GameProfile;
@@ -178,7 +178,7 @@ public class M2DCommandImpl {
     }
 
     private static List<UUID> getTargets(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        //? if >=1.21.9 {
+        //? if >=1.21.11 {
         return GameProfileArgument.getGameProfiles(context, "targets").stream().map(NameAndId::id).toList();
         //?} else {
         /*return GameProfileArgument.getGameProfiles(context, "targets").stream().map(GameProfile::getId).toList();

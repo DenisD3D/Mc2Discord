@@ -47,8 +47,8 @@ stonecutter parameters {
     replacements {
         fun renamed(since: String, old: String, new: String) = string(current.parsed >= since) { replace(old, new) }
 
-        renamed("1.21.9", old = "getGameProfile().getName()", new = "getGameProfile().name()")
-        renamed("1.21.9", old = "getGameProfile().getId()", new = "getGameProfile().id()")
+        renamed("1.21.11", old = "getGameProfile().getName()", new = "getGameProfile().name()")
+        renamed("1.21.11", old = "getGameProfile().getId()", new = "getGameProfile().id()")
         renamed("26.3", old = ".shouldAnnounceChat()", new = ".announceToChat()")
         renamed("26.3", old = "display().get().getTitle()", new = "display().get().title()")
         renamed("26.3", old = "display().get().getDescription()", new = "display().get().description()")

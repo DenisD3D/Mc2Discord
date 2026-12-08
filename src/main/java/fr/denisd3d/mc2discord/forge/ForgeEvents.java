@@ -7,7 +7,7 @@ import net.minecraftforge.event.ServerChatEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.AdvancementEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
-//? if >=1.21.6 {
+//? if >=1.21.11 {
 import net.minecraftforge.eventbus.api.listener.Priority;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
 //?} else {
@@ -16,13 +16,13 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 ^///?}
 
 public class ForgeEvents {
-    //? if >=1.21.6 {
+    //? if >=1.21.11 {
     @SubscribeEvent(priority = Priority.LOWEST)
     //?} else {
     /^@SubscribeEvent(priority = EventPriority.LOWEST)
     ^///?}
     public static void onServerChat(ServerChatEvent event) {
-        //? if <1.21.6 {
+        //? if <1.21.11 {
         /^if (event.isCanceled())
             return;
         ^///?}
@@ -39,13 +39,13 @@ public class ForgeEvents {
         MinecraftEvents.onPlayerDisconnectEvent(Entities.player(event.getEntity()));
     }
 
-    //? if >=1.21.6 {
+    //? if >=1.21.11 {
     @SubscribeEvent(priority = Priority.LOWEST)
     //?} else {
     /^@SubscribeEvent(priority = EventPriority.LOWEST)
     ^///?}
     public static void onPlayerDeathEvent(LivingDeathEvent event) {
-        //? if <1.21.6 {
+        //? if <1.21.11 {
         /^if (event.isCanceled())
             return;
         ^///?}

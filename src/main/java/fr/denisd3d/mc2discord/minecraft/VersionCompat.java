@@ -12,7 +12,7 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
-//? if >=1.21.5 {
+//? if >=1.21.11 {
 import java.net.URI;
 //?}
 
@@ -41,7 +41,7 @@ public class VersionCompat {
     public static ClickEvent openUrl(String url) {
         if (url == null || url.isBlank())
             return null;
-        //? if >=1.21.5 {
+        //? if >=1.21.11 {
         try {
             return new ClickEvent.OpenUrl(URI.create(url));
         } catch (IllegalArgumentException e) {
@@ -53,7 +53,7 @@ public class VersionCompat {
     }
 
     public static ClickEvent suggestCommand(String command) {
-        //? if >=1.21.5 {
+        //? if >=1.21.11 {
         return new ClickEvent.SuggestCommand(command);
         //?} else {
         /*return new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, command);
@@ -61,7 +61,7 @@ public class VersionCompat {
     }
 
     public static ClickEvent copyToClipboard(String value) {
-        //? if >=1.21.5 {
+        //? if >=1.21.11 {
         return new ClickEvent.CopyToClipboard(value);
         //?} else {
         /*return new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, value);
@@ -69,7 +69,7 @@ public class VersionCompat {
     }
 
     public static HoverEvent showText(Component text) {
-        //? if >=1.21.5 {
+        //? if >=1.21.11 {
         return new HoverEvent.ShowText(text);
         //?} else {
         /*return new HoverEvent(HoverEvent.Action.SHOW_TEXT, text);
@@ -80,7 +80,7 @@ public class VersionCompat {
      * @return the url opened by the click event or null if it is not an open url click event
      */
     public static String getOpenedUrl(ClickEvent clickEvent) {
-        //? if >=1.21.5 {
+        //? if >=1.21.11 {
         return clickEvent instanceof ClickEvent.OpenUrl openUrl ? openUrl.uri().toString() : null;
         //?} else {
         /*return clickEvent != null && clickEvent.getAction() == ClickEvent.Action.OPEN_URL ? clickEvent.getValue() : null;
