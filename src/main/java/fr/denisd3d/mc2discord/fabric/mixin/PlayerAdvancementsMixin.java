@@ -8,9 +8,13 @@ import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.level.ServerPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 @Mixin(PlayerAdvancements.class)
 public class PlayerAdvancementsMixin {
@@ -18,16 +22,26 @@ public class PlayerAdvancementsMixin {
     @Shadow
     private ServerPlayer player;
 
+    // award() can be re-entered (e.g. advancement rewards running functions), so keep a stack
+    @Unique
+    private final Deque<Boolean> mc2discord$wasDone = new ArrayDeque<>();
+
     @SuppressWarnings("SameReturnValue")
     @Shadow
     public AdvancementProgress getOrStartProgress(AdvancementHolder advancementHolder) {
         return null;
     }
 
+    @Inject(method = "award", at = @At("HEAD"))
+    private void beforeGrantCriterion(AdvancementHolder advancementHolder, String string, CallbackInfoReturnable<Boolean> cir) {
+        mc2discord$wasDone.push(this.getOrStartProgress(advancementHolder).isDone());
+    }
+
     @Inject(method = "award", at = @At("RETURN"))
     private void grantCriterion(AdvancementHolder advancementHolder, String string, CallbackInfoReturnable<Boolean> cir) {
-        AdvancementProgress advancementProgress = this.getOrStartProgress(advancementHolder);
-        if (!advancementProgress.isDone())
+        boolean wasDone = mc2discord$wasDone.pop();
+        // Only fire when this call actually completed the advancement (matches vanilla's announce condition)
+        if (wasDone || !cir.getReturnValueZ() || !this.getOrStartProgress(advancementHolder).isDone())
             return;
         PlayerCompletedAdvancementCallback.EVENT.invoker().onPlayerAdvancement(player, advancementHolder);
     }
