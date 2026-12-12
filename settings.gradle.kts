@@ -34,7 +34,7 @@ stonecutter {
         match("1.21.11", "fabric", "forge", "neoforge")
         match("26.2", "fabric", "forge", "neoforge")
         match("26.3", "fabric", "forge", "neoforge")
-        match("26.4", "fabric", "neoforge") // No Forge build for 26.4 yet
+        match("26.4", "fabric", "forge", "neoforge")
 
         // Version the sources in `src/` are committed as
         vcsVersion = "26.4-fabric"

@@ -143,9 +143,18 @@ jobs:
       loader: neoforge
     secrets: inherit
 
-  # No Forge build for 26.4 yet
-  fabric-26-4:
+  forge-26-4:
     needs: neoforge-26-3
+    if: ${{ !failure() && !cancelled() && (inputs.minecraft == 'all' || inputs.minecraft == '26.4') }}
+    uses: ./.github/workflows/publish-loader.yml
+    with:
+      version: ${{ inputs.version }}
+      minecraft: "26.4"
+      loader: forge
+    secrets: inherit
+
+  fabric-26-4:
+    needs: forge-26-4
     if: ${{ !failure() && !cancelled() && (inputs.minecraft == 'all' || inputs.minecraft == '26.4') }}
     uses: ./.github/workflows/publish-loader.yml
     with:

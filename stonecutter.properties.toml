@@ -107,6 +107,11 @@ deps.fabric_loader = "0.20.1"
 deps.fabric_api = "0.169.2+26.4"
 mod.mc_range = "^26.4"
 
+[forge."26.4"]
+deps.forge = "67.0.4"
+mod.loader_range = "[67,)"
+mod.mc_range = "[26,27)"
+
 [neoforge."26.4"]
 deps.neoforge = "26.4.0.0-beta"
 mod.loader_range = "[26,27)"

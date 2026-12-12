@@ -46,7 +46,7 @@ You can also watch the video tutorial:
 </a>
 
 ## Development
-Minecraft 1.21.1, 1.21.11, 26.2, 26.3 and 26.4 are built from a single codebase for Fabric, Forge and NeoForge (no Forge for 26.4 yet) with [Stonecutter](https://stonecutter.kikugie.dev/).
+Minecraft 1.21.1, 1.21.11, 26.2, 26.3 and 26.4 are built from a single codebase for Fabric, Forge and NeoForge with [Stonecutter](https://stonecutter.kikugie.dev/).
 
 | Path | Content |
 |---|---|

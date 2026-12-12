@@ -58,6 +58,7 @@
             "26.4"
         ],
         "loaders": [
+            "forge",
             "fabric",
             "neoforge"
         ]
